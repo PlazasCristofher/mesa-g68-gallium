@@ -51,7 +51,7 @@ jobs:
 
       - name: Install bionic nodejs for actions compatibility
         run: |
-          /entrypoint.sh pkg install -y nodejs-lts
+          /entrypoint.sh pkg install -y openssl nodejs-lts
           ln -sf ${PREFIX}/bin /__e/node20/bin
           ln -sf ${PREFIX}/bin /__e/node24/bin
 
