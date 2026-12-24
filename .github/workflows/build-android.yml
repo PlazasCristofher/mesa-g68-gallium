@@ -1,0 +1,40 @@
+name: android-gallium-kbase
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'build-android-ci.sh'
+      - '.github/workflows/build-android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install host build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson ninja-build pkg-config flex bison zip \
+            python3-mako python3-packaging python3-yaml wget gnupg lsb-release software-properties-common
+          wget -qO /tmp/llvm.sh https://apt.llvm.org/llvm.sh
+          chmod +x /tmp/llvm.sh
+          sudo /tmp/llvm.sh 21
+          sudo apt-get install -y llvm-21-dev libclang-21-dev clang-21 libclc-21-dev libllvmspirvlib-21-dev
+
+      - name: Set up Android NDK r29
+        id: ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r29
+
+      - name: Build Panfrost for Android (arm64)
+        run: sh ./build-android-ci.sh "${{ steps.ndk.outputs.ndk-path }}"
+
+      - name: Upload Android libs
+        uses: actions/upload-artifact@v4
+        with:
+          name: panfrost-g68-android-arm64
+          path: dist/panfrost-g57-kbase-android.zip
