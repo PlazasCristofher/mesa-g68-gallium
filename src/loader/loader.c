@@ -787,6 +787,12 @@ loader_get_driver_for_fd(int fd)
     */
    if (__normal_user()) {
       const char *override = os_get_option("MESA_LOADER_DRIVER_OVERRIDE");
+      /* This build only contains panfrost.  Launchers (MojoLauncher/ZL2)
+       * force "zink" for every renderer, which does not exist here; on a
+       * kbase node use panfrost instead of failing with "driver missing". */
+      if (override && strlen(override) && !strcmp(override, "zink") &&
+          loader_fd_is_kbase(fd))
+         return strdup("panfrost");
       if (override && strlen(override))
          return strdup(override);
    }

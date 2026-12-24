@@ -684,7 +684,12 @@ eglInitialize(EGLDisplay dpy, EGLint *major, EGLint *minor)
                  "Found 'LIBGL_ALWAYS_SOFTWARE' set, will use a CPU renderer");
 
       const char *env = os_get_option("MESA_LOADER_DRIVER_OVERRIDE");
-      disp->Options.Zink = env && !strcmp(env, "zink");
+      /* This build has no zink (panfrost only).  Launchers force
+       * MESA_LOADER_DRIVER_OVERRIDE=zink; treating it as zink would skip the
+       * kbase /dev/mali0 probe.  loader.c maps zink -> panfrost on kbase.
+       * Set PAN_KEEP_ZINK=1 to restore the upstream behaviour. */
+      disp->Options.Zink = env && !strcmp(env, "zink") &&
+                           os_get_option("PAN_KEEP_ZINK") != NULL;
 
       const char *gallium_hud_env = os_get_option("GALLIUM_HUD");
       disp->Options.GalliumHudWarn =
