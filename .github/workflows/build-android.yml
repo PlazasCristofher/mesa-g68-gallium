@@ -17,10 +17,11 @@ jobs:
       - name: Install host build deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build pkg-config flex bison zip \
+          sudo apt-get install -y ninja-build pkg-config flex bison zip \
             python3-mako python3-packaging python3-yaml \
             llvm-18-dev libclang-18-dev clang-18 libclc-18-dev libllvmspirvlib-18-dev \
             spirv-tools glslang-tools
+          sudo pip3 install --break-system-packages 'meson>=1.4.0'
 
       - name: Set up Android NDK r29
         id: ndk
