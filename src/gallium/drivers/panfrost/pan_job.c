@@ -805,20 +805,11 @@ panfrost_clean_written_textures(struct panfrost_context *ctx)
    /* Cache Flush Job: the header is at offset 0, the payload at offset 32.
     * "Invalidate Shader Core LS" drops the shader cores' L2, which is
     * where Mali caches texture data. */
-#if PAN_ARCH <= 9
-   uint8_t job[64] __attribute__((aligned(64))) = {0};
-   pan_cast_and_pack(job, CACHE_FLUSH_JOB, cfg) {
-      cfg.header.type = MALI_JOB_TYPE_CACHE_FLUSH;
-      cfg.header.barrier = false;
-      cfg.header.suppress_prefetch = false;
-      cfg.header.index = 0;
-      cfg.header.dependency_1 = 0;
-      cfg.header.dependency_2 = 0;
-      cfg.payload.invalidate_shader_core_ls = true;
-   }
+   uint32_t job[32] __attribute__((aligned(128))) = {0};
+   job[4] = 3 << 1; /* header word 4, bits 1-7: job type = Cache Flush */
+   job[8] = 1 << 1; /* payload: Invalidate Shader Core LS */
 
    pan_kbase_jm_submit_jc(dev, (uint64_t)(uintptr_t)job, 0);
-#endif
 }
 
 /* Submit all batches */
