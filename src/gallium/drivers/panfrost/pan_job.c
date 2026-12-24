@@ -7,6 +7,7 @@
 
 #include <assert.h>
 #include <stdint.h>
+#include <stdlib.h>
 
 #include "util/format/u_format.h"
 #include "util/hash_table.h"
@@ -800,6 +801,12 @@ panfrost_clean_written_textures(struct panfrost_context *ctx)
    }
 
    if (!painted)
+      return;
+
+   /* The job descriptor below lives on the CPU stack, which is not mapped
+    * for the GPU, so submitting it can hang the GPU.  Disabled unless asked
+    * for while this is being debugged. */
+   if (!getenv("PAN_KBASE_TEXFLUSH"))
       return;
 
    /* Cache Flush Job: the header is at offset 0, the payload at offset 32.
