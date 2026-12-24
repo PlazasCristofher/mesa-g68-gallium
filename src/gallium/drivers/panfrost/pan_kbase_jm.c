@@ -163,15 +163,18 @@ atom_stride(void)
       if (v == 56 || v == 64 || v == 72)
          return (uint32_t)v;
    }
-   return sizeof(struct base_jd_atom_v2);
+   /* Default 56: needed on Samsung Exynos Mali-G68 (Galaxy A16/A54); the
+    * stock sizeof() hangs there.  Override with PAN_KBASE_ATOM_STRIDE. */
+   return 56;
 }
 
-/* PAN_KBASE_SPLIT=1 forces the v1 behaviour (one JOB_SUBMIT per chain with
- * a CPU wait between vtc and frag) for kernels whose ORDER deps misbehave. */
+/* Split is the default: one JOB_SUBMIT per chain with a CPU wait between vtc
+ * and frag.  The joint ORDER-dependent submit fails with EINVAL on the
+ * Galaxy A16 (Mali-G68).  Set PAN_KBASE_JOINT=1 to try the joint submit. */
 static bool
 force_split(void)
 {
-   return getenv("PAN_KBASE_SPLIT") != NULL;
+   return getenv("PAN_KBASE_JOINT") == NULL;
 }
 
 static int
